@@ -3,13 +3,13 @@
   <img alt="ai-skill" src=".github/ai-skill-light.png" width="100%">
 </picture>
 
-# Skills for the work around the code
+# Skills for the work agents get almost right
 
 [![skills.sh](https://skills.sh/b/abr4xas/skills)](https://skills.sh/abr4xas/skills)
 
-Writing the code was never the slow part. The slow part is everything wrapped around it: the twelve comments a review bot left on your PR, the stack of four branches that won't merge, the decision you made three weeks ago and can no longer defend.
+The obvious part was never the slow part. The slow part is everything at the edges: the twelve comments a review bot left on your PR, the stack of four branches that won't merge, the Alpine component that reads right and does nothing, the interface where every value is defensible and the whole looks unfinished, the content brief quoting search volumes from nowhere.
 
-Agents are good at the code and clumsy at the rest, because the rest isn't one skill — it's a pile of small procedures with sharp edges. Which `--ours` means what. Which ID the resolve endpoint actually wants. Each one is learnable in an afternoon and forgettable by Friday.
+Agents handle the obvious part well and stumble at the edges, because the edges aren't one skill. They're a pile of small procedures with sharp corners. Which `--ours` means what. Which ID the resolve endpoint actually wants. Which number in a brief has a source. Each one is learnable in an afternoon and forgettable by Friday.
 
 These skills write those procedures down once, edges included, so you stop re-explaining them every session. They're small, they compose, and they work with any agent. Fork them and make them yours.
 
@@ -51,7 +51,10 @@ The installer writes them into your repo as ordinary files you own and can edit.
 
 ## Why these exist
 
-### #1: The review came back with twelve comments
+One story per skill: the problem it solves and how to run it. Open the ones you care about.
+
+<details>
+<summary><strong>#1: The review came back with twelve comments</strong> · <code>answer-reviewers</code></summary>
 
 **The problem.** `coderabbitai` left a dozen notes on your PR. Answering them means a browser tab, twelve text boxes, and a lot of scrolling — and the agent that wrote the code, the one that actually knows whether comment #7 is right, isn't in that browser tab with you.
 
@@ -69,12 +72,14 @@ It joins the two views on the one field they agree about, and treats the comment
 
 Anything that posts stops first and prints the exact body it is about to send. At a terminal it asks; driven by an agent it exits without sending and returns a `--confirm` token that matches only that text. Reading never asks. One extra step per reply, for the moment worth watching: this is where an agent that reads your repo meets a comment box the whole internet can see.
 
-> [!TIP]
-> Two rules keep the replies honest: claim a fix only once it's committed, and name the commit (`Fixed in a9d76ce.`) so the reviewer can check. Resolve a thread only when its fix actually landed — an unresolved thread is recoverable, a resolved one buries the comment.
+> **Tip.** Two rules keep the replies honest: claim a fix only once it's committed, and name the commit (`Fixed in a9d76ce.`) so the reviewer can check. Resolve a thread only when its fix actually landed — an unresolved thread is recoverable, a resolved one buries the comment.
 
 **Setup.** [`gh`](https://cli.github.com/) signed in and `jq` on your `PATH`. Run it from inside the repo you're commenting on, or point it elsewhere with `GITHUB_REPO=owner/repo`.
 
-### #2: The stack has conflicts and every branch is red
+</details>
+
+<details>
+<summary><strong>#2: The stack has conflicts and every branch is red</strong> · <code>resolve-stacked-conflicts</code></summary>
 
 **The problem.** Four branches chained one into the next, and GitHub says the stack has conflicts that must be resolved. It looks like four problems. It's one: only the first dirty edge is real, and resolving it changes every downstream result. Start at the wrong edge and you do the work twice.
 
@@ -88,17 +93,18 @@ Then there's the quieter blocker — a branch that's merely *out of date*, sitti
 
 It rebuilds the chain from each PR's base branch, finds the first edge that's actually behind or conflicted, resolves it, checks the result, and moves to the next. The chain is derived fresh every run, so a stack that changed since last time just works.
 
-> [!WARNING]
-> It handles both ways a stack cascades: merging the parent down, and rebasing (`gh stack rebase`, GitHub's native stacks). That distinction matters more than it looks — in a rebase, `--ours` means the opposite of what it means in a merge, and taking the wrong one drops your work with nothing to point at afterwards.
+> **Warning.** It handles both ways a stack cascades: merging the parent down, and rebasing (`gh stack rebase`, GitHub's native stacks). That distinction matters more than it looks — in a rebase, `--ours` means the opposite of what it means in a merge, and taking the wrong one drops your work with nothing to point at afterwards.
 
 It comes back to you for the two calls that are genuinely yours: which child to follow when the stack forks, and any conflict that's really a product decision.
 
-> [!TIP]
-> GitHub ships its own agent skill for native stacks (`gh skill install github/gh-stack`). Install both: GitHub's drives the `gh stack` commands, and when a rebase stops on a conflict it says to resolve the files and continue. This one is how to resolve them without losing either side.
+> **Tip.** GitHub ships its own agent skill for native stacks (`gh skill install github/gh-stack`). Install both: GitHub's drives the `gh stack` commands, and when a rebase stops on a conflict it says to resolve the files and continue. This one is how to resolve them without losing either side.
 
 **Setup.** `git` and `bash`; rebuilding the chain uses [`gh`](https://cli.github.com/). GitHub's native stacks also need the [`gh stack`](https://github.com/github/gh-stack) extension (`gh extension install github/gh-stack`). Everything else is plain git, so it works in any language — the syntax check and formatter are read off your repo, not guessed by the skill.
 
-### #3: Nobody remembers why
+</details>
+
+<details>
+<summary><strong>#3: Nobody remembers why</strong> · <code>decision-recap</code></summary>
 
 **The problem.** The code says *what* you built. It never says what else was on the table, or why that other thing lost. Six months on, the schema looks arbitrary and the retry logic looks paranoid, and nobody remembers both were forced by a constraint that has since gone away.
 
@@ -112,8 +118,7 @@ That knowledge existed. It's in a session transcript nobody will reread and a PR
 
 It reads the session, the diff, and the PR thread — each holds something the other two can't — and renders every **fork** in the road as one self-contained HTML page: the road taken solid, the roads left behind dashed and labelled with the reason each one lost.
 
-<details>
-<summary><strong>What comes out</strong></summary>
+What comes out:
 
 - **A timeline** of the forks in the order they actually happened — which is where you see that decision 3 quietly undid decision 1. The diff can never show you that.
 - **A card per fork**, each with a diagram, the constraint that forced the choice, the evidence (`file:line`, a commit, a quoted review comment), and the consequence you now inherit.
@@ -122,16 +127,16 @@ It reads the session, the diff, and the PR thread — each holds something the o
 
 Then it offers to persist the parts with a future — the fork that's going to get re-litigated, a term it had to invent, an issue for a consequence with a deadline — written wherever your project already keeps that kind of thing.
 
-</details>
-
 Two rules keep it trustworthy. A decision reconstructed by inference is badged `inferred` rather than dressed as recorded fact, and a fork where nothing was actually weighed says `no alternative considered` instead of inventing a plausible loser. A recap that only records good decisions is one nobody trusts twice.
 
-> [!TIP]
-> It works in a repo that documents nothing, and gets sharper in one that does: before writing, it goes looking for whatever prior art you keep — a `docs/` tree, a `CONTRIBUTING`, a stray README next to the module you touched — and borrows its vocabulary, so the recap calls things what your team calls them. The page comes out in the language you're working in, with code, paths and quoted review comments left untranslated.
+> **Tip.** It works in a repo that documents nothing, and gets sharper in one that does: before writing, it goes looking for whatever prior art you keep — a `docs/` tree, a `CONTRIBUTING`, a stray README next to the module you touched — and borrows its vocabulary, so the recap calls things what your team calls them. The page comes out in the language you're working in, with code, paths and quoted review comments left untranslated.
 
 **Setup.** `git`; reading a PR or issue uses [`gh`](https://cli.github.com/). The page pulls Tailwind and Mermaid from CDNs and lands in your temp dir, never in the repo.
 
-### #4: The PDF conversion came out wrong
+</details>
+
+<details>
+<summary><strong>#4: The PDF conversion came out wrong</strong> · <code>pdf-to-markdown</code></summary>
 
 **The problem.** You converted a PDF and the output is garbage — but *which* garbage? Interleaved columns, missing headings, collapsed tables, running headers landing mid-paragraph, a scanned book producing an empty file. Every one of those looks like "the tool is bad" and every one has a different cause.
 
@@ -145,7 +150,10 @@ python3 $D md book.pdf -o baseline.md
 
 **Setup.** Everything runs inside Docker, so nothing lands on your machine — no virtualenv, no pip. You need the daemon running and the image already local (`docker pull adeuxy/markitdown:latest`); `doctor` tells you where you stand.
 
-### #5: The context file quietly stopped being true
+</details>
+
+<details>
+<summary><strong>#5: The context file quietly stopped being true</strong> · <code>fix-context-drift</code></summary>
 
 <!-- driftwatch-ignore-next-line path/missing -->
 **The problem.** Your `AGENTS.md` says the entry point is `src/cli.ts`. Six months ago it was. Nothing failed, because nothing reads that file except the agent — and the agent doesn't notice either. It reads the claim, believes it, looks for a file that isn't there, and guesses. A stale context file doesn't break loudly like a test; it degrades every session quietly, and the better your instructions were, the more confidently they're wrong.
@@ -163,7 +171,10 @@ Then it reads the sentence rather than the fragment. Rewriting `src/util/date.ts
 
 **Setup.** Node 24 or newer and a git working tree. `driftwatch` runs through `npx`, so there's nothing to install; no config, no API key, no network.
 
-### #6: The Alpine component looks right and does nothing
+</details>
+
+<details>
+<summary><strong>#6: The Alpine component looks right and does nothing</strong> · <code>alpinejs</code></summary>
 
 **The problem.** An agent writes Alpine fluently, and that is the trouble: the code it produces reads as correct, and Alpine fails without a word. A second root element inside `<template x-for>` is dropped, no error. `x-transition` on an `x-if` does nothing. `x-init="init()"` runs `init()` twice. A plugin script placed after core leaves `x-collapse` as a dead attribute, and the console stays quiet. `x-model` on a number input hands back a string, so `total + qty` concatenates. Every one of these passes a read-through and ships.
 
@@ -171,19 +182,80 @@ Then it reads the sentence rather than the fragment. Rewriting `src/util/date.ts
 
 Behind the traps sits the full reference, loaded only when a task reaches it: every core directive with every modifier, the magics, the `Alpine.*` globals, all nine official plugins, extending Alpine, and the CSP build.
 
-> [!NOTE]
-> Some of what matters is in no documentation: the order directives run in on one element, the key `$persist` actually writes to, the `x-model` modifiers the parser accepts but the docs never list. Where the skill leans on behaviour like that, it says so in a **Note from source code** callout naming the file it was read from, at a pinned Alpine release. When Alpine moves on, you know exactly what to re-read.
+> **Note.** Some of what matters is in no documentation: the order directives run in on one element, the key `$persist` actually writes to, the `x-model` modifiers the parser accepts but the docs never list. Where the skill leans on behaviour like that, it says so in a **Note from source code** callout naming the file it was read from, at a pinned Alpine release. When Alpine moves on, you know exactly what to re-read.
 
 **Setup.** None. It is plain Markdown.
 
-## The shape of a good skill
+</details>
 
-If you're writing your own, the six here follow the same rules, and they're worth stealing:
+<details>
+<summary><strong>#7: The searches land on a competitor</strong> · <code>capture-search-demand</code></summary>
+
+**The problem.** People search for what a business offers one named thing at a time: "boiler repair in Leeds", "nike pegasus 41 price", "who repairs boilers near me". When the business has no page for a search, that ready-to-buy visitor lands on a competitor. Writing those pages by hand never catches up with a catalog of hundreds of products, services or locations.
+
+**The fix** is [**`capture-search-demand`**](./capture-search-demand/), which only runs when you call it:
+
+```
+/capture-search-demand plan pages for our services across the towns we cover
+```
+
+It plans the pages from the business's own catalog: one page per entity and buying search, a hub of guides linked both ways with those pages, and one positioning line repeated everywhere, so search engines and AI assistants make the same association. What comes out is a plan for you to approve, not published pages.
+
+> **Warning.** An entity without **proof** (photos of a real job in that area, a case study for that industry) gets no page. It goes in the plan as blocked, with the asset it needs. Thousands of pages that differ only in the name are what search engines ignore.
+
+**Setup.** None. It is plain Markdown. It reads the catalog from wherever your project keeps it, and uses Search Console queries if you give it them.
+
+</details>
+
+<details>
+<summary><strong>#8: Every value is defensible and the UI looks unfinished</strong> · <code>refactoring-ui</code></summary>
+
+**The problem.** Ask an agent to make an interface look better and you get taste in the moment: a `p-7` here, a `text-[15px]` there, a grey that is almost the grey next to it, a shadow picked by trying four. Each value is defensible and together they look unfinished, because nothing ranks the elements and nothing ties the values to each other.
+
+**The fix** is [**`refactoring-ui`**](./refactoring-ui/). It fires by itself when the agent builds or restyles an interface, or you can name it:
+
+```
+/refactoring-ui the settings page feels cluttered, fix the hierarchy
+```
+
+It holds the rules from *Refactoring UI* by Adam Wathan and Steve Schoger as decisions an engineer can make without a designer: rank every element primary, secondary or tertiary, then choose every value from a small named set, in Tailwind v4 syntax. A design is done when every element you styled has a rank you can name and every value came from the system.
+
+> **Tip.** Before it proposes a scale, it reads the one the project already has: the `@theme` block, or the values neighbouring components use. The skill only fills the gaps.
+
+**Setup.** None. It is plain Markdown. It targets Tailwind v4; without Tailwind the rules still hold and the values are plain CSS.
+
+</details>
+
+<details>
+<summary><strong>#9: The brief quotes numbers from nowhere</strong> · <code>content-brief</code></summary>
+
+**The problem.** Ask an agent for a content brief and it fills the gaps with search volumes that look exact and come from nowhere. The writer cannot tell the sourced numbers from the invented ones, so none of them can be trusted.
+
+**The fix** is [**`content-brief`**](./content-brief/), which only runs when you call it, for one topic you already picked:
+
+```
+/content-brief how to choose a boiler, context in business-context.md, queries in gsc-queries.csv
+```
+
+It maps the search (primary and secondary keywords, intent), reads the top five ranking pages, names the angle your business can add that they lack, and writes a Markdown brief: outline, questions to answer, internal links, call to action and notes for the writer.
+
+> **Tip.** Every keyword, number and claim about a competing page names its source. What it cannot source is marked `MISSING`, with the data that would fill it, and collected in one list at the end. When your site already has a page earning impressions for that keyword, it stops and asks before briefing a second one.
+
+**Setup.** None. It is plain Markdown. A Search Console export makes the brief sharper; reading competing pages needs an agent with web access.
+
+</details>
+
+<details>
+<summary><strong>The shape of a good skill</strong></summary>
+
+If you're writing your own, the skills here follow the same rules, and they're worth stealing:
 
 - **One number for an interface.** `/resolve-stacked-conflicts 5827`. Everything else is derived fresh at runtime, so it can't go stale between runs.
 - **Write down the edges, not the happy path.** The happy path is what the agent already guesses. The gotchas — the two logins, the inverted `--ours`, the 100-thread cap with no warning — are the whole reason the document exists.
 - **Give it a denominator.** "Done" has to be countable against something: every comment answered, every changed file attributed. Otherwise "done" means "bored".
 - **Come back for the human calls.** Which child branch to follow, which conflict is really a product decision. Those aren't the agent's to make.
+
+</details>
 
 ---
 
