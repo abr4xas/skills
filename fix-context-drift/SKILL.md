@@ -2,7 +2,7 @@
 name: fix-context-drift
 description: "Find the claims in CLAUDE.md, AGENTS.md, skills and other agent context files that are no longer true, and make them true again. Use when a context document points at a path, script or anchor that no longer exists, after moving or renaming files those documents mention, before shipping a context file you have not reread in months, when asked whether AGENTS.md or CLAUDE.md is still accurate, when asked to run driftwatch, or to wire a drift check into CI."
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Fix context drift
@@ -40,9 +40,9 @@ npx @abr4xas/driftwatch docs/ AGENTS.md    # only these paths
 npx @abr4xas/driftwatch --json             # to triage more than a handful
 ```
 
-`--json` carries `fixable`, `suggestion.confidence` and byte ranges per finding, plus `summary.claims` — the one number that says how much was **looked at**. A clean run over 212 claims and a clean run that discovered nothing both report zero findings; only that field tells them apart. Say which one you got.
+`--json` carries `fixable`, `suggestion.confidence` and byte ranges per finding, plus `summary.claims` — the one number that says how much was **looked at**. A clean run over 212 claims and a clean run that discovered nothing both report zero findings; only that field tells them apart. Say which one you got. `summary.skipped` counts the documents git lists that the working tree does not have (an uninitialised submodule, a dangling symlink), and `skipped[]` names them: a clean run with `skipped` above zero is "no drift in the files I could open", so report the skipped paths with it.
 
-Exit codes: `0` no errors, `1` drift found, `2` the tool itself failed (bad config, an unknown config key, a path that does not exist, a crash). A `2` is never a clean report — surface it rather than reading around it. Warnings exit `0` unless you pass `--strict`.
+Exit codes: `0` no errors, `1` drift found, `2` the tool itself failed (bad config, an unknown config key, a path that does not exist, a crash). A `2` is never a clean report — surface it rather than reading around it. It prints nothing on stdout; stderr carries a line starting `Error:` and, when there is one, the command that gets you out. Under `--json` that error is one line of JSON on stderr instead, and its `reason` (`invalid_config`, `path_not_found`, `unknown_option`, ...) says which failure it was. Warnings exit `0` unless you pass `--strict`.
 
 If the run finds no sources at all, stop and say so. There is nothing to fix, and reporting `no drift` after verifying nothing is the exact failure this tool exists to catch.
 

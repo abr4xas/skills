@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: abr4xas/driftwatch@v1.1.0
+      - uses: abr4xas/driftwatch@v1.2.0
 ```
 
 The action defaults to `--format github`, so every stale claim becomes an annotation on the diff, on the line that makes it.
@@ -27,7 +27,7 @@ The action defaults to `--format github`, so every stale claim becomes an annota
 
 ```yaml
 # Advisory: annotate the diff, never block the merge
-- uses: abr4xas/driftwatch@v1.1.0
+- uses: abr4xas/driftwatch@v1.2.0
   with:
     fail-on-drift: false
 ```
@@ -62,7 +62,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
 
-  - uses: abr4xas/driftwatch@v1.1.0
+  - uses: abr4xas/driftwatch@v1.2.0
     id: drift
     with:
       sarif: true
@@ -100,3 +100,5 @@ The action is that command plus the Node check, the version pin, the SARIF pass 
 `--format json` is a stable contract — breaking changes only on a major, and `version` is what you branch on. Findings carry `check`, `severity`, `file` (relative, posix), 1-indexed `line`/`column`, the `text` of the claim, and a `suggestion` with its `confidence` and `fixable`.
 
 Under `--fix` a top-level `fixes` block describes what was applied. Under `--fix --dry-run` each finding also carries `fix: { start, end, replacement }` in absolute byte offsets — offered only for a dry run, because after a real fix the findings come from a second run over files that have already been rewritten.
+
+A run that exits `2` writes nothing to stdout. In `json` or `sarif` format it writes exactly one line of JSON to stderr, an `error` object with `reason` and `message`, plus `command` (the recovery) and `hint` only when there is one. Branch on `reason` (`unknown_option`, `invalid_arguments`, `path_not_found`, `invalid_config`, `config_exists`, `not_implemented`, `internal_error`) and leave `message` for people. `--format github` keeps the error as text, because a person reads the job log.
