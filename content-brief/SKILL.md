@@ -3,7 +3,7 @@ name: content-brief
 description: Turn one chosen topic into a Markdown content brief a writer can draft a page from, where every keyword, number and competitor claim names its source or is marked MISSING.
 disable-model-invocation: true
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Content brief
@@ -14,7 +14,7 @@ Write the brief in the language the page will be published in.
 
 ## Evidence
 
-Every keyword, number and claim about another page carries its **source**: a named file the user gave (and the row or column it came from), a URL the agent read, or the business context. A value without a source is written `MISSING`, followed by what would fill it:
+Every keyword, number and claim about another page carries its **source**: a named file the user gave (and the row or column it came from), a URL the agent opened in this run, or the business context. Memory, a search result snippet and another agent's summary are leads, not sources: open the page they point to. A number that only appears inside a chart or a screenshot is unreadable unless the same number appears as text. A value without a source is written `MISSING`, followed by what would fill it:
 
 - `Volume: MISSING (needs a keyword tool export)`
 - `Competitor pages: MISSING (no web access; paste the top results to fill)`
