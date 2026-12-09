@@ -29,6 +29,7 @@ npx skills@latest add abr4xas/skills --skill answer-reviewers
 npx skills@latest add abr4xas/skills --skill capture-search-demand
 npx skills@latest add abr4xas/skills --skill content-brief
 npx skills@latest add abr4xas/skills --skill decision-recap
+npx skills@latest add abr4xas/skills --skill fact-check
 npx skills@latest add abr4xas/skills --skill fix-context-drift
 npx skills@latest add abr4xas/skills --skill pdf-to-markdown
 npx skills@latest add abr4xas/skills --skill refactoring-ui
@@ -44,6 +45,7 @@ The installer writes them into your repo as ordinary files you own and can edit.
 | [**`capture-search-demand`**](./capture-search-demand/) | Plan the search pages that catch demand people already have for your business | Nothing |
 | [**`content-brief`**](./content-brief/) | Turn one topic into a brief where every keyword and number names its source | Nothing |
 | [**`decision-recap`**](./decision-recap/) | Recap the decisions behind shipped work as a visual HTML page | `git` (+ [`gh`](https://cli.github.com/) for PRs) |
+| [**`fact-check`**](./fact-check/) | Check every figure, version and quote in a page against its primary source, and fix what aged | `curl` |
 | [**`fix-context-drift`**](./fix-context-drift/) | Find the claims in `AGENTS.md`, `CLAUDE.md` and skills that stopped being true | Node 24+ · `git` |
 | [**`pdf-to-markdown`**](./pdf-to-markdown/) | Debug a bad PDF conversion, then split it into chapters | Docker |
 | [**`refactoring-ui`**](./refactoring-ui/) | Rank every element and pick every value from a named set, in Tailwind v4 | Nothing |
@@ -242,6 +244,25 @@ It maps the search (primary and secondary keywords, intent), reads the top five 
 > **Tip.** Every keyword, number and claim about a competing page names its source. What it cannot source is marked `MISSING`, with the data that would fill it, and collected in one list at the end. When your site already has a page earning impressions for that keyword, it stops and asks before briefing a second one.
 
 **Setup.** None. It is plain Markdown. A Search Console export makes the brief sharper; reading competing pages needs an agent with web access.
+
+</details>
+
+<details>
+<summary><strong>#10: The article reads right, and the price is wrong</strong> · <code>fact-check</code></summary>
+
+**The problem.** Ask an agent to check the facts in a page and it reads it, finds the argument sound, and confirms the numbers. The argument was never the risk. The receipts are: a figure with decimals, an entry fee, a dose, the year a law changed, a version number. Those are what the reader copies or acts on without checking, and they are exactly what the agent confirmed without opening a source.
+
+**The fix** is [**`fact-check`**](./fact-check/), run on a finished draft or on a published page, technical or not:
+
+```
+/fact-check content/posts/visiting-the-museum.md
+```
+
+It lists every receipt, metadata and code blocks included, and finds each one on the source ladder, as close to the record as it can: the record itself (the code, the study, the law, the venue's own page), then the official reference, then the announcement, with press only as named context. When two rungs disagree, the one closer to the record wins and the page says so. Receipts that hurt the reader when wrong (a dose, a tax rate, a deadline, a price) go first and need the record or the official reference to hold. Each receipt ends as holds, error, aged or unverifiable; errors are corrected and aged facts updated in place, each with a link to the page where the fact is read.
+
+> **Tip.** The published text carries only positive provenance ("according to the label"). What could not be settled goes to the report as a question for you, never into the page as "I couldn't verify this".
+
+**Setup.** None. It is plain Markdown and uses `curl`. Reading sources needs an agent with web access; long X posts are read through the FxTwitter API when X's oEmbed cuts them.
 
 </details>
 

@@ -1,6 +1,8 @@
 ---
 name: refactoring-ui
 description: Visual hierarchy, spacing, type, color, depth and polish rules from Refactoring UI (Wathan & Schoger), written as Tailwind v4 classes. Use when building or restyling an interface, when a UI looks unpolished or cluttered and the cause is unclear, or when picking concrete values for a spacing scale, type scale, color palette or shadow set.
+metadata:
+  version: "0.1.0"
 ---
 
 # Refactoring UI
