@@ -31,7 +31,7 @@ The first time, it asks for the business context (what you sell, to whom, compet
 - Internal links, the call to action, and notes for the writer.
 - The sources used, and the `MISSING` list.
 
-When your site already has a page earning impressions for that keyword, it stops and asks before briefing a second one.
+When your site already has a page for that search intent (earning impressions for the keyword, or covering a variant of it), it stops and asks before briefing a second one. It also flags queries that rarely send clicks, and stops when the only angle it finds comes from other people's pages.
 
 ## Setup
 
