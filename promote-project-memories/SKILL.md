@@ -68,6 +68,7 @@ Done when every memory in the store has been read and each one is either kept or
 
 ## 3. Read the existing instruction files
 
+<!-- driftwatch-ignore-next-line path/missing -->
 Read the global file and every instruction file in the project, at the root and in subdirectories: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, and any file your harness loads that the user does not control.
 
 Follow imports only: syntax that loads the target into the session, such as `@AGENTS.md` in Claude Code. A line that only names a document ("load the X skill", "read docs/deploy.md before deploying") is a pointer, and its target stays unread.
