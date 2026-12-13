@@ -2,7 +2,7 @@
 name: promote-project-memories
 description: "Review what the agent remembers about the current project, promote the stable project rules into the project's instruction file, and move preferences that hold in every project into the harness's global instructions file. Use when asked to move memories into project files, consolidate or clean up memories, prepare a repo for another agent, or review what the agent remembers about this project."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Promote project memories
@@ -32,6 +32,11 @@ A memory that contradicts an existing instruction file gets no verdict on your o
 
 - **Against a file the team or someone else owns**: a file tracked by git (`AGENTS.md`, `CLAUDE.md`, ...), or one the user does not control, such as an organization's managed policy. The row shows both texts, names the owner (the line's author from `git blame`, or the organization), and suggests the user settle it with them. Changing or removing that rule is not this skill's call.
 - **Against the user's own file** (the global file, or an untracked personal file the project already has): ask which holds. When the file holds, the memory is STALE. When the memory holds, the user edits that line by hand.
+- **Against another memory**: ask which holds. The other one is STALE.
+
+## Scope
+
+This skill works on memories and on **instruction files**: the files the harness loads into every session, and the files they import. Skills, commands and agent definitions are outside it. They load only when a task calls for them, so they never make a memory ALREADY COVERED, never receive a rule, and never count as a contradiction. Propose no change to them.
 
 ## 1. Find the project root and the harness's files
 
@@ -63,7 +68,11 @@ Done when every memory in the store has been read and each one is either kept or
 
 ## 3. Read the existing instruction files
 
-Read the global file and every instruction file in the project, at the root and in subdirectories: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, any file they import or point to, and any file your harness loads that the user does not control. For each one, note:
+Read the global file and every instruction file in the project, at the root and in subdirectories: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, and any file your harness loads that the user does not control.
+
+Follow imports only: syntax that loads the target into the session, such as `@AGENTS.md` in Claude Code. A line that only names a document ("load the X skill", "read docs/deploy.md before deploying") is a pointer, and its target stays unread.
+
+For each file you read, note:
 
 - its language, heading structure and list style;
 - whether git tracks it (`git ls-files`);
