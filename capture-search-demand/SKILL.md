@@ -3,7 +3,7 @@ name: capture-search-demand
 description: Plan the search pages that turn demand people already have for a business into customers, built from its own catalog. Entity pages, a guide hub, and one positioning line for AI answers.
 disable-model-invocation: true
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Capture search demand
@@ -60,9 +60,9 @@ Each entity page carries, top to bottom:
 4. What the business does with this entity, in plain sentences.
 5. Links to sibling entities (same kind, same area, same category), so the visitor keeps exploring, and to the hub guides that cover the entity.
 
-Every element comes from a field of the catalog row, so a new entity gets its page the day it enters the catalog.
+Every element comes from a field of the catalog row, so a new entity gets its page the day it enters the catalog. The server renders every element into the HTML it sends: AI crawlers read that response and most run no JavaScript, so text a script fills in on the client never reaches them.
 
-Done when every element maps to a named data field, and three sample pages placed side by side differ in more than the entity name.
+Done when every element maps to a named data field, three sample pages placed side by side differ in more than the entity name, and the proof and call to action show up in the raw response of an existing page of the same kind, fetched with `curl -sL -A '<crawler user agent>' <url>` using a user agent from the AI provider's own documentation. With no such page yet, the plan states that the template renders on the server.
 
 ## 4. Plan the hub
 
