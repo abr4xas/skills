@@ -2,7 +2,7 @@
 name: promote-project-memories
 description: "Review what the agent remembers about the current project, promote the stable project rules into the project's instruction file, and move preferences that hold in every project into the harness's global instructions file. Use when asked to move memories into project files, consolidate or clean up memories, prepare a repo for another agent, or review what the agent remembers about this project."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Promote project memories
@@ -18,7 +18,7 @@ The repo is shared. Another teammate may already have run this skill, so the ins
 Each memory gets exactly one verdict. When more than one fits, the first match in this order wins:
 
 1. **SENSITIVE**: holds a secret, credential, token, personal data (name, email, phone, account) or anything that must not reach a written file. Refer to it by its memory name or path. The secret value appears in none of your output: not in the table, a diff, the report, or a command argument. The row describes what kind of secret it holds, and the report recommends deleting the memory and rotating the credential.
-2. **STALE**: obsolete, a one-off task, already resolved, or contradicted by the current code (the memory says tests run on Jest, `package.json` runs Vitest). Proposed for deletion.
+2. **STALE**: obsolete, a one-off task, already resolved, or contradicted by the current code (the memory says tests run on Jest, `package.json` runs Vitest). A memory that names a file, script or command the project no longer has is STALE too. When the missing thing could live outside the repo (an ignored or generated file such as `.env`, a globally installed command), the row asks the user instead. Proposed for deletion.
 3. **ALREADY COVERED**: an instruction file the harness loads (the project's, the global one, or one the user does not control) already says it. The table names the file and the line.
 4. **PERSONAL**: a preference of the user that holds in any project (reply language, commit style, tone). It moves to the harness's global file.
 5. **LOCAL**: a preference of the user about this project only: their taste, their workflow, their sandbox ("in this repo I want commits without a body"). It stays in memory, which is already private to the user and scoped to this project.
@@ -28,11 +28,15 @@ The line between LOCAL and PROMOTE is whose rule it is: the user's or the team's
 
 ### Contradictions
 
+Two rules contradict when one says the opposite of the other, and also when both apply to the same situation and ask for different behaviour without saying which wins (a global "do only what I asked" against a project "fix every lint error after each change"). Check each memory against every layer it could meet: a rule bound for the project file against the global file, and a rule bound for the global file against the project's files.
+
 A memory that contradicts an existing instruction file gets no verdict on your own judgement, and no line is written for it:
 
 - **Against a file the team or someone else owns**: a file tracked by git (`AGENTS.md`, `CLAUDE.md`, ...), or one the user does not control, such as an organization's managed policy. The row shows both texts, names the owner (the line's author from `git blame`, or the organization), and suggests the user settle it with them. Changing or removing that rule is not this skill's call.
 - **Against the user's own file** (the global file, or an untracked personal file the project already has): ask which holds. When the file holds, the memory is STALE. When the memory holds, the user edits that line by hand.
 - **Against another memory**: ask which holds. The other one is STALE.
+
+When the user wants both rules to stay, offer a precedence line that says which one wins and when, in its own hunk, in a file the user controls. It is the only line you may propose that no memory holds.
 
 ## Scope
 
@@ -62,7 +66,7 @@ Done when you hold the memory text and know the global file's path.
 
 ## 2. Gather this project's memories
 
-Keep two groups: memories stored in this project's scope, and global memories that mention the project (its name, repo, path, or a tool or file only this project has). Drop the rest.
+Keep two groups: memories stored in this project's scope, and global memories that mention the project (its name, repo, path, or a tool or file only this project has). Drop the rest. An index the harness keeps over the memories (Claude Code's `MEMORY.md`) is not a memory: it gets no verdict.
 
 Read each memory with your file-reading tool, one file at a time, instead of dumping the store to a terminal, so its contents reach only your context.
 
@@ -73,7 +77,7 @@ Done when every memory in the store has been read and each one is either kept or
 ## 3. Read the existing instruction files
 
 <!-- driftwatch-ignore-next-line path/missing -->
-Read the global file and every instruction file in the project, at the root and in subdirectories: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, and any file your harness loads that the user does not control.
+Read the global file and every instruction file in the project, at the root and in subdirectories: `AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/`, `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, and any file your harness loads that the user does not control. Read the harness's global rules directories too (`~/.claude/rules/` in Claude Code).
 
 Follow imports only: syntax that loads the target into the session, such as `@AGENTS.md` in Claude Code. A line that only names a document ("load the X skill", "read docs/deploy.md before deploying") is a pointer, and its target stays unread.
 
@@ -82,6 +86,7 @@ For each file you read, note:
 - its language, heading structure and list style;
 - whether git tracks it (`git ls-files`);
 - whether it is a symlink to another, or imports another;
+- whether your harness loads it, and for what. A file loaded only under a condition covers only that condition: a rule with `paths:` frontmatter, or a subdirectory file, covers only those paths. A file the harness skips covers nothing for it (by default Claude Code reads `AGENTS.md` only when the project has no `CLAUDE.md`, at its root or under `.claude/`, and no `CLAUDE.local.md`);
 - any block a tool generates or maintains (marked by comments such as `<!-- BEGIN ... -->` or a "generated by" note).
 
 Done when you can say, for any rule, which file already states it or contradicts it, and who owns that file.
@@ -95,6 +100,8 @@ Done when every kept memory has a verdict and a reason, or is waiting on a quest
 ## 5. Rewrite each memory that moves as an instruction
 
 For every PROMOTE and PERSONAL, write one imperative instruction, stated as the behaviour to follow. Generalize only as far as the memory supports: a memory about installing packages in `web/` becomes a rule about `web/`, not about the whole repo. When the memory gives a reason, add it as one short line after the rule. Each rule traces to a memory, with nothing added.
+
+Write it in a plain voice, even when the memory or the target file shouts: "NEVER push" becomes "Don't push", and "IMPORTANT:" or "CRITICAL:" prefixes go. Recent models follow plain instructions and overreact to emphatic ones. When the emphasis stands in for a criterion ("go all out on tests"), state the criterion ("cover every branch of the parser"). When the memory gives none, its row asks the user for it, and the rule waits for the answer.
 
 Done when every memory that moves has its instruction and each instruction traces to one memory.
 
@@ -128,7 +135,7 @@ Done when every memory that moves has a target file and a section.
 Before writing anything, show the user:
 
 - a table with one row per memory: the memory (summarized), its verdict, and the reason;
-- every open question: LOCAL or PROMOTE, which file when there are several, and each contradiction with both texts and the owner;
+- every open question: LOCAL or PROMOTE, which file when there are several, a missing criterion, a reference that may live outside the repo, and each contradiction with both texts and the owner;
 - a unified diff for each file you would create or modify, headed by its full absolute path, the global file included, with any size warning.
 
 Then ask what to apply. The user can approve all of it, part of it, or none.
@@ -147,4 +154,6 @@ End with a short summary:
 - memories promoted to the project, and preferences moved to the global file;
 - memories kept in memory on purpose (LOCAL, and rules only one harness can follow);
 - contradictions left for the user to settle, with the file, the line and its owner;
-- memories the user could now delete, with their paths: every STALE one, and every one now written down, so the rule does not live in two places.
+- memories the user could now delete, with their paths: every STALE one, and every one now written down, so the rule does not live in two places;
+- rules the harness could enforce instead of only reading, when it has a mechanism for it, as suggestions the user sets up: a rule guarding an action that cannot be undone (pushing, deleting, publishing) fits a deny rule or a hook that runs before the tool; a rule asking for a check when the work ends (run the tests) fits a hook that runs when the agent stops. In Claude Code, a Bash deny rule matches the command text, so `git -C . push` gets past `Bash(git push *)`: test it against variants. A stop hook that blocks has to check `stop_hook_active`, or it loops while the check keeps failing;
+- in Claude Code v2.1.283 or later, a suggestion to run `/doctor prompt-audit`, which checks the instruction files against each other, a step this skill does not take.
