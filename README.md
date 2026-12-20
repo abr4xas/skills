@@ -293,6 +293,25 @@ Rules go into the files the project already has: the instruction file you use (`
 </details>
 
 <details>
+<summary><strong>#12: It scores 95 on your laptop and 60 on PageSpeed</strong> · <code>nextjs-pagespeed</code></summary>
+
+**The problem.** Ask an agent to fix a low PageSpeed score and it changes six things at once: a smaller image, a deferred script, a different font, a lighter hero. The score moves and nobody knows which change moved it. It checks the result with local Lighthouse, which paints on your GPU and rarely agrees with PageSpeed, and reports a number from a single run, which is noise. Next.js adds its own traps: a `quality` missing from `images.qualities` is quietly served at the closest allowed value, and the default image sizes jump from 1200 to 1920 px.
+
+**The fix** is [**`nextjs-pagespeed`**](./nextjs-pagespeed/). It fires by itself when a PageSpeed, Lighthouse or Core Web Vitals result is low, or when a change adds weight to a landing route, or you can name it:
+
+```
+/nextjs-pagespeed the home page scores 58 on mobile, get it above 90
+```
+
+It records a baseline, ties every failing audit to a file or a request, and ranks the causes by what weighs most: field metrics first, then the Lighthouse weights. Then it fixes one cause per change, builds, deploys, and measures again with the median of three PageSpeed runs. The fixes move work off the critical path (Server Components, the LCP element, image sizes, fonts, CSS, third-party scripts, bundles) instead of removing what the page shows.
+
+> **Tip.** A score is claimed only from a PageSpeed run on the exact URL and profile of the baseline, and the report keeps measured numbers apart from estimates.
+
+**Setup.** None. It is plain Markdown. It measures through the PageSpeed Insights API, so the page must be public: production, or a Vercel preview without Deployment Protection.
+
+</details>
+
+<details>
 <summary><strong>The shape of a good skill</strong></summary>
 
 If you're writing your own, the skills here follow the same rules, and they're worth stealing:
