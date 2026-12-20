@@ -31,6 +31,7 @@ npx skills@latest add abr4xas/skills --skill content-brief
 npx skills@latest add abr4xas/skills --skill decision-recap
 npx skills@latest add abr4xas/skills --skill fact-check
 npx skills@latest add abr4xas/skills --skill fix-context-drift
+npx skills@latest add abr4xas/skills --skill nextjs-pagespeed
 npx skills@latest add abr4xas/skills --skill pdf-to-markdown
 npx skills@latest add abr4xas/skills --skill promote-project-memories
 npx skills@latest add abr4xas/skills --skill refactoring-ui
@@ -48,6 +49,7 @@ The installer writes them into your repo as ordinary files you own and can edit.
 | [**`decision-recap`**](./decision-recap/) | Recap the decisions behind shipped work as a visual HTML page | `git` (+ [`gh`](https://cli.github.com/) for PRs) |
 | [**`fact-check`**](./fact-check/) | Check every figure, version and quote in a page against its primary source, and fix what aged | `curl` |
 | [**`fix-context-drift`**](./fix-context-drift/) | Find the claims in `AGENTS.md`, `CLAUDE.md` and skills that stopped being true | Node 24+ · `git` |
+| [**`nextjs-pagespeed`**](./nextjs-pagespeed/) | Raise a Next.js site's PageSpeed score one measured cause at a time, design intact | Nothing |
 | [**`pdf-to-markdown`**](./pdf-to-markdown/) | Debug a bad PDF conversion, then split it into chapters | Docker |
 | [**`promote-project-memories`**](./promote-project-memories/) | Turn what your agent remembers about a project into rules in the instruction file every agent reads | Nothing |
 | [**`refactoring-ui`**](./refactoring-ui/) | Rank every element and pick every value from a named set, in Tailwind v4 | Nothing |
